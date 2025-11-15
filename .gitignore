@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Flask
+instance/
+.webassets-cache
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Project specific - Keep folders but ignore contents
+uploads/*
+!uploads/.gitkeep
+known_students/*
+!known_students/.gitkeep
+reports/*
+!reports/.gitkeep
+unknown_faces/*
+!unknown_faces/.gitkeep
+encodings/*.yml
+encodings/*.json
+encodings/*.pkl
+!encodings/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Environment variables (IMPORTANT: Never commit credentials!)
+.env
+.env.local
+.env.production
+credentials.json
+config_local.py
+
+# Temporary files
+temp.py
+*.tmp
+*.bak
+*.egg-info/

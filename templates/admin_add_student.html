@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students - Face Recognition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-user-check"></i> Face Recognition Attendance
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('upload') }}">Mark Attendance</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('admin_add_student') }}">Manage Students</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row">
+            <!-- Add Student Form -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user-plus"></i> Add New Student
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" enctype="multipart/form-data" id="addStudentForm">
+                            <div class="mb-3">
+                                <label for="student_name" class="form-label">
+                                    <i class="fas fa-user"></i> Student Name
+                                </label>
+                                <input type="text" class="form-control" id="student_name" 
+                                       name="student_name" placeholder="Enter student name" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="file" class="form-label">
+                                    <i class="fas fa-image"></i> Student Photo
+                                </label>
+                                <input type="file" class="form-control" id="file" name="file" 
+                                       accept="image/png,image/jpeg,image/jpg" required
+                                       onchange="previewStudentImage(event)">
+                                <div class="form-text">Upload a clear, front-facing photo</div>
+                            </div>
+
+                            <div id="studentImagePreview" class="mb-3 text-center" style="display: none;">
+                                <img id="studentPreview" src="" alt="Preview" class="img-fluid rounded" style="max-height: 300px;">
+                            </div>
+
+                            <div class="alert alert-warning small">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <strong>Important:</strong> Use a clear photo with good lighting. Only one face should be visible.
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save"></i> Add Student
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student List -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-users"></i> Registered Students ({{ students|length }})
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% if students %}
+                            <div class="list-group" style="max-height: 500px; overflow-y: auto;">
+                                {% for student in students %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-user-circle text-primary"></i>
+                                            <strong>{{ student }}</strong>
+                                        </div>
+                                        <form method="POST" action="{{ url_for('delete_student', student_name=student) }}" 
+                                              style="display: inline;" 
+                                              onsubmit="return confirm('Are you sure you want to delete {{ student }}?');">
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info text-center">
+                                <i class="fas fa-info-circle"></i>
+                                <p class="mb-0">No students registered yet. Add your first student using the form on the left.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card shadow mt-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-question-circle"></i> How to Add Students</h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="small mb-0">
+                            <li>Enter the student's full name</li>
+                            <li>Upload a clear, front-facing photo</li>
+                            <li>Click "Add Student" button</li>
+                            <li>The system will create a face encoding</li>
+                            <li>Student is now ready for attendance marking</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Photo Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6 class="text-success"><i class="fas fa-check"></i> Good Photo</h6>
+                        <ul class="small">
+                            <li>Clear, front-facing</li>
+                            <li>Good lighting</li>
+                            <li>Neutral expression</li>
+                            <li>No glasses/sunglasses</li>
+                            <li>Plain background</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-danger"><i class="fas fa-times"></i> Bad Photo</h6>
+                        <ul class="small">
+                            <li>Blurry or pixelated</li>
+                            <li>Side profile</li>
+                            <li>Poor lighting</li>
+                            <li>Face covered</li>
+                            <li>Multiple faces</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-info"><i class="fas fa-info-circle"></i> Technical</h6>
+                        <ul class="small">
+                            <li>Format: JPG, PNG</li>
+                            <li>Max size: 16 MB</li>
+                            <li>Resolution: 640x480+</li>
+                            <li>File naming: Auto</li>
+                            <li>Storage: Encoded</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 Face Recognition Attendance System | Powered by Python, Flask & Dlib</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function previewStudentImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('studentPreview').src = e.target.result;
+                    document.getElementById('studentImagePreview').style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</body>
+</html>

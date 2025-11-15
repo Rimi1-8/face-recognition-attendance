@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: face-attendance-app
+    ports:
+      - "5200:5200"
+    volumes:
+      # Persist data between container restarts
+      - ./encodings:/app/encodings
+      - ./known_students:/app/known_students
+      - ./reports:/app/reports
+      - ./uploads:/app/uploads
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - face-attendance-network
+
+networks:
+  face-attendance-network:
+    driver: bridge

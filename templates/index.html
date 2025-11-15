@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0d6efd">
+    <title>Face Recognition Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Mobile-first responsive design */
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .card { margin-bottom: 15px; }
+            h1.display-4 { font-size: 2rem; }
+            .feature-card { margin-bottom: 20px; }
+        }
+        /* Touch-friendly buttons on mobile */
+        @media (hover: none) {
+            .btn { padding: 12px 20px; font-size: 16px; }
+            .card { box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-user-check"></i> Face Recognition Attendance
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('upload') }}">Mark Attendance</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_add_student') }}">Manage Students</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="hero-section text-center mb-5">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-brain text-primary"></i> 
+                Face Recognition Attendance System
+            </h1>
+            <p class="lead text-muted">Automated attendance tracking using AI-powered facial recognition technology</p>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center">
+                    <div class="card-body">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-users fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Total Students</h5>
+                        <p class="card-text display-6">{{ total_students }}</p>
+                        <a href="{{ url_for('admin_add_student') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus"></i> Manage Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center">
+                    <div class="card-body">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-camera fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">Mark Attendance</h5>
+                        <p class="card-text">Upload a class photo to automatically mark attendance</p>
+                        <a href="{{ url_for('upload') }}" class="btn btn-success">
+                            <i class="fas fa-upload"></i> Upload Photo
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center">
+                    <div class="card-body">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-file-excel fa-3x text-info"></i>
+                        </div>
+                        <h5 class="card-title">Excel Reports</h5>
+                        <p class="card-text">Attendance reports are generated in Excel format</p>
+                        <button class="btn btn-outline-info" disabled>
+                            <i class="fas fa-download"></i> View Reports
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> How It Works</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="step-number">1</div>
+                        <h6>Add Students</h6>
+                        <p class="text-muted small">Register students with their photos</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="step-number">2</div>
+                        <h6>Upload Photo</h6>
+                        <p class="text-muted small">Upload a class photo</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="step-number">3</div>
+                        <h6>AI Detection</h6>
+                        <p class="text-muted small">System recognizes faces automatically</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="step-number">4</div>
+                        <h6>Get Report</h6>
+                        <p class="text-muted small">Download Excel attendance report</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-rocket"></i> Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check-circle text-success"></i> AI-powered face recognition</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Automatic attendance marking</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Excel report generation</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check-circle text-success"></i> Easy student management</li>
+                            <li><i class="fas fa-check-circle text-success"></i> Fast and accurate detection</li>
+                            <li><i class="fas fa-check-circle text-success"></i> User-friendly interface</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 Face Recognition Attendance System | Powered by Python, Flask & Dlib</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Manage Students - Face Recognition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-user-check"></i> Face Recognition Attendance
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('upload') }}">Mark Attendance</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('admin_add_student') }}">Manage Students</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row">
+            <!-- Add Student Form -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user-plus"></i> Add New Student
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" enctype="multipart/form-data" id="addStudentForm">
+                            <div class="mb-3">
+                                <label for="student_name" class="form-label">
+                                    <i class="fas fa-user"></i> Student Name *
+                                </label>
+                                <input type="text" class="form-control" id="student_name" 
+                                       name="student_name" placeholder="Enter student name" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="student_email" class="form-label">
+                                    <i class="fas fa-envelope"></i> Student Email * <span class="badge bg-warning text-dark">NEW</span>
+                                </label>
+                                <input type="email" class="form-control" id="student_email" 
+                                       name="student_email" placeholder="student@example.com" required>
+                                <div class="form-text">Email will be used for absence notifications</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="file" class="form-label">
+                                    <i class="fas fa-image"></i> Student Photo *
+                                </label>
+                                <input type="file" class="form-control" id="file" name="file" 
+                                       accept="image/png,image/jpeg,image/jpg" required
+                                       onchange="previewStudentImage(event)">
+                                <div class="form-text">Upload a clear, front-facing photo</div>
+                            </div>
+
+                            <div id="studentImagePreview" class="mb-3 text-center" style="display: none;">
+                                <img id="studentPreview" src="" alt="Preview" class="img-fluid rounded" style="max-height: 250px;">
+                            </div>
+
+                            <div class="alert alert-info small">
+                                <i class="fas fa-lightbulb"></i>
+                                <strong>FaceNet-PyTorch:</strong> Using state-of-the-art MTCNN + InceptionResnetV1 for 99.63% accuracy
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save"></i> Add Student
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student List -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-users"></i> Registered Students ({{ students|length }})
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% if students %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-user-circle text-primary"></i> 
+                                            {{ student.name }}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                <i class="fas fa-envelope"></i> {{ student.email }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <form method="POST" action="{{ url_for('delete_student', student_name=student.name) }}" 
+                                                  style="display:inline;"
+                                                  onsubmit="return confirm('Delete {{ student.name }}?');">
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning text-center" role="alert">
+                            <i class="fas fa-info-circle fa-2x mb-3"></i>
+                            <h5>No students registered yet</h5>
+                            <p>Add your first student to start using the system.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5 py-3 bg-light">
+        <div class="container text-center">
+            <span class="text-muted">
+                Face Recognition Attendance System © 2025 | Powered by FaceNet-PyTorch
+            </span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function previewStudentImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('studentPreview').src = e.target.result;
+                    document.getElementById('studentImagePreview').style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</body>
+</html>
